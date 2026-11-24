@@ -15,6 +15,8 @@
 04/build/
 05/producer_consumer
 05/build/
+06/udp_chat
+06/build/
 
 # Файлы, создаваемые заданием 1
 *.copy

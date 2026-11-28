@@ -4,6 +4,8 @@
 *.lib
 *.exe
 
+.vscode
+
 # Результаты сборки
 01/file_copy
 01/demo/
@@ -17,6 +19,10 @@
 05/build/
 06/udp_chat
 06/build/
+07/tcp_client
+07/tcp_server
+07/build/
+07/downloads/
 
 # Файлы, создаваемые заданием 1
 *.copy

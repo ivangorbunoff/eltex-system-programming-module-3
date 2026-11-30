@@ -23,6 +23,8 @@
 07/tcp_server
 07/build/
 07/downloads/
+08/udp_capture
+08/build/
 
 # Файлы, создаваемые заданием 1
 *.copy

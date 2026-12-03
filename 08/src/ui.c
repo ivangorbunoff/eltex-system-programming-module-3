@@ -17,7 +17,7 @@ static void print_mac_address(const uint8_t* address) {
 void ui_show_usage(const char* program_name) {
     fprintf(
         stderr,
-        "Использование: sudo %s -i <интерфейс> -p <UDP-порт>\n",
+        "Использование: sudo %s -i <интерфейс> -f <chat|dns> [-p <UDP-порт>]\n",
         program_name
     );
 }
@@ -30,9 +30,12 @@ void ui_show_system_error(const char* message) {
     perror(message);
 }
 
-void ui_show_capture_started(const char* interface_name, uint16_t filter_port) {
+void ui_show_capture_started(const char* interface_name, CaptureFilter filter, uint16_t filter_port) {
+    const char* filter_name = filter == FILTER_CHAT ? "чат задания 6" : "DNS";
+
     printf("Интерфейс: %s\n", interface_name);
-    printf("Фильтр: UDP-порт %u\n", (unsigned) filter_port);
+    printf("Фильтр: %s\n", filter_name);
+    printf("UDP-порт: %u\n", (unsigned) filter_port);
     printf("Для завершения нажмите Ctrl+C\n");
 }
 

@@ -1,5 +1,4 @@
 #include <arpa/inet.h>
-#include <errno.h>
 #include <linux/if_ether.h>
 #include <linux/if_packet.h>
 #include <net/if.h>
@@ -15,8 +14,11 @@
 
 #define FRAME_BUFFER_SIZE (ETH_HLEN + UINT16_MAX)
 #define NANOSECONDS_PER_SECOND 1000000000.0
+#define CHAT_MESSAGE_SIZE 321
+#define CHAT_MIN_TYPE 1
+#define CHAT_MAX_TYPE 3
 
-int capture_run(const char* interface_name, uint16_t filter_port) {
+int capture_run(const char* interface_name, CaptureFilter filter, uint16_t filter_port) {
     unsigned int interface_index = if_nametoindex(interface_name);
 
     if (interface_index == 0) {
@@ -47,7 +49,7 @@ int capture_run(const char* interface_name, uint16_t filter_port) {
         return -1;
     }
 
-    ui_show_capture_started(interface_name, filter_port);
+    ui_show_capture_started(interface_name, filter, filter_port);
 
     unsigned char buffer[FRAME_BUFFER_SIZE];
 
@@ -55,10 +57,6 @@ int capture_run(const char* interface_name, uint16_t filter_port) {
         ssize_t bytes = recvfrom(socket_fd, buffer, sizeof(buffer), 0, NULL, NULL);
 
         if (bytes == -1) {
-            if (errno == EINTR) {
-                continue;
-            }
-
             close(socket_fd);
             return -1;
         }
@@ -115,6 +113,15 @@ int capture_run(const char* interface_name, uint16_t filter_port) {
             continue;
         }
 
+        size_t payload_size = udp_length - sizeof(struct udphdr);
+        unsigned char* payload = (unsigned char*) udp_header + sizeof(struct udphdr);
+        int matches_chat_format = payload_size == CHAT_MESSAGE_SIZE &&
+                                  payload[0] >= CHAT_MIN_TYPE && payload[0] <= CHAT_MAX_TYPE;
+
+        if (filter == FILTER_CHAT && !matches_chat_format) {
+            continue;
+        }
+
         struct timespec current_time;
 
         if (clock_gettime(CLOCK_MONOTONIC, &current_time) == -1) {
@@ -127,7 +134,7 @@ int capture_run(const char* interface_name, uint16_t filter_port) {
             .destination_ip = { .s_addr = ip_header->daddr },
             .source_port = source_port,
             .destination_port = destination_port,
-            .payload_size = udp_length - sizeof(struct udphdr)
+            .payload_size = payload_size
         };
 
         segment.elapsed_seconds =

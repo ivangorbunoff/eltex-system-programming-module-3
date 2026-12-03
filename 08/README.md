@@ -3,7 +3,7 @@
 Иван Горбунов  
 Подгруппа: 1
 
-Программа захватывает Ethernet-кадры через RAW-сокет, выбирает UDP-сегменты с указанным портом и выводит заголовки.
+Программа захватывает Ethernet-кадры через RAW-сокет и фильтрует UDP-сегменты чата или DNS.
 
 ## Сборка
 
@@ -20,13 +20,15 @@ ip -br link
 ## Запуск
 
 ```bash
-sudo ./udp_capture -i <интерфейс> -p <UDP-порт>
+sudo ./udp_capture -i <интерфейс> -f <chat|dns> [-p <UDP-порт>]
 ```
+
+Ключ `-p` необязателен и переопределяет стандартный порт фильтра.
 
 Захват сообщений чата из задания 6 на мосту Docker:
 
 ```bash
-sudo ./udp_capture -i docker0 -p 50000
+sudo ./udp_capture -i docker0 -f chat
 ```
 
 ## Проверка фильтра чата
@@ -50,7 +52,7 @@ cd ../06
 Захват DNS-сегментов на мосту Docker:
 
 ```bash
-sudo ./udp_capture -i docker0 -p 53
+sudo ./udp_capture -i docker0 -f dns
 ```
 
 Фильтр Wireshark:

@@ -7,6 +7,11 @@
 
 #define MAC_ADDRESS_SIZE 6
 
+typedef enum {
+    FILTER_CHAT,
+    FILTER_DNS
+} CaptureFilter;
+
 typedef struct {
     double elapsed_seconds;
     uint8_t source_mac[MAC_ADDRESS_SIZE];
@@ -18,6 +23,6 @@ typedef struct {
     size_t payload_size;
 } CapturedSegment;
 
-int capture_run(const char* interface_name, uint16_t filter_port);
+int capture_run(const char* interface_name, CaptureFilter filter, uint16_t filter_port);
 
 #endif
